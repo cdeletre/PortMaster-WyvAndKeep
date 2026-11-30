@@ -1,0 +1,217 @@
+diff --git a/FNA.Core.csproj b/FNA.Core.csproj
+index 52906e4..745491c 100644
+--- a/FNA.Core.csproj
++++ b/FNA.Core.csproj
+@@ -139,6 +139,7 @@
+ 		<Compile Include="src\FNAPlatform\SDL2_FNAPlatform.cs" />
+ 		<Compile Include="src\FrameworkDispatcher.cs" />
+ 		<Compile Include="src\Game.cs" />
++		<Compile Include="src\PortMaster.cs" />
+ 		<Compile Include="src\GameComponent.cs" />
+ 		<Compile Include="src\GameComponentCollection.cs" />
+ 		<Compile Include="src\GameComponentCollectionEventArgs.cs" />
+diff --git a/FNA.csproj b/FNA.csproj
+index 6e14c00..3e70d6b 100644
+--- a/FNA.csproj
++++ b/FNA.csproj
+@@ -209,6 +209,7 @@
+     <Compile Include="src\FNAPlatform\SDL2_FNAPlatform.cs" />
+     <Compile Include="src\FrameworkDispatcher.cs" />
+     <Compile Include="src\Game.cs" />
++    <Compile Include="src\PortMaster.cs" />
+     <Compile Include="src\GameComponent.cs" />
+     <Compile Include="src\GameComponentCollection.cs" />
+     <Compile Include="src\GameComponentCollectionEventArgs.cs" />
+diff --git a/Makefile b/Makefile
+index b5a029e..3c974dd 100644
+--- a/Makefile
++++ b/Makefile
+@@ -123,6 +123,7 @@ SRC = \
+ 	src/FNAPlatform/SDL2_FNAPlatform.cs \
+ 	src/FrameworkDispatcher.cs \
+ 	src/Game.cs \
++	src/PortMaster.cs \
+ 	src/GameComponent.cs \
+ 	src/GameComponentCollection.cs \
+ 	src/GameComponentCollectionEventArgs.cs \
+diff --git a/src/FNAPlatform/SDL2_FNAPlatform.cs b/src/FNAPlatform/SDL2_FNAPlatform.cs
+index d33df2f..1f976f2 100644
+--- a/src/FNAPlatform/SDL2_FNAPlatform.cs
++++ b/src/FNAPlatform/SDL2_FNAPlatform.cs
+@@ -1244,6 +1244,13 @@ namespace Microsoft.Xna.Framework
+ 			SDL.SDL_DisplayMode filler = new SDL.SDL_DisplayMode();
+ 			SDL.SDL_GetCurrentDisplayMode(adapterIndex, out filler);
+ 
++			// PortMaster: report a virtual display mode to the game
++			if (PortMaster.DisplayModeWidth > 0 && PortMaster.DisplayModeHeight > 0)
++			{
++				filler.w = PortMaster.DisplayModeWidth;
++				filler.h = PortMaster.DisplayModeHeight;
++			}
++
+ 			// FIXME: iOS needs to factor in the DPI!
+ 
+ 			return new DisplayMode(
+diff --git a/src/Graphics/GraphicsDevice.cs b/src/Graphics/GraphicsDevice.cs
+index 9aee0b4..4771bb6 100644
+--- a/src/Graphics/GraphicsDevice.cs
++++ b/src/Graphics/GraphicsDevice.cs
+@@ -551,6 +551,35 @@ namespace Microsoft.Xna.Framework.Graphics
+ 
+ 		public void Present()
+ 		{
++			// PortMaster: keep the backbuffer aspect ratio, centered
++			if (PortMaster.PresentFit)
++			{
++				IntPtr window = PresentationParameters.DeviceWindowHandle;
++				int dw, dh;
++				FNA3D.FNA3D_GetDrawableSize(window, out dw, out dh);
++				int bw = PresentationParameters.BackBufferWidth;
++				int bh = PresentationParameters.BackBufferHeight;
++				int w = dw, h = dh;
++				if (dw > 0 && dh > 0 && bw > 0 && bh > 0)
++				{
++					if ((long) bw * dh > (long) bh * dw)
++					{
++						h = (int) Math.Round((double) dw * bh / bw);
++					}
++					else
++					{
++						w = (int) Math.Round((double) dh * bw / bh);
++					}
++				}
++				// Near-identical aspect ratios just fill the screen
++				if (dw - w > 2 || dh - h > 2)
++				{
++					Rectangle src = new Rectangle(0, 0, bw, bh);
++					Rectangle dst = new Rectangle((dw - w) / 2, (dh - h) / 2, w, h);
++					FNA3D.FNA3D_SwapBuffers(GLDevice, ref src, ref dst, window);
++					return;
++				}
++			}
+ 			FNA3D.FNA3D_SwapBuffers(
+ 				GLDevice,
+ 				IntPtr.Zero,
+diff --git a/src/PortMaster.cs b/src/PortMaster.cs
+new file mode 100644
+index 0000000..a299c4e
+--- /dev/null
++++ b/src/PortMaster.cs
+@@ -0,0 +1,117 @@
++#region License
++/* FNA - XNA4 Reimplementation for Desktop Platforms
++ * Copyright 2009-2022 Ethan Lee and the MonoGame Team
++ *
++ * Released under the Microsoft Public License.
++ * See LICENSE for details.
++ */
++#endregion
++
++#region Using Statements
++using System;
++using System.IO;
++#endregion
++
++namespace Microsoft.Xna.Framework
++{
++	/* PortMaster additions, set from the launch script:
++	 * FNA_PORTMASTER_DISPLAY_MODE=WxH        display mode reported to the game
++	 * FNA_PORTMASTER_PRESENT=fit|stretch     how the backbuffer fills the screen
++	 * FNA_PORTMASTER_PRESENT_FILE=path       saves the fit/stretch choice made in game
++	 */
++	public static class PortMaster
++	{
++		public static readonly int DisplayModeWidth;
++		public static readonly int DisplayModeHeight;
++
++		// true: keep the backbuffer aspect ratio (black bars), false: fill the screen
++		public static bool PresentFit;
++
++		private static readonly string presentFile;
++
++		static PortMaster()
++		{
++			string mode = Environment.GetEnvironmentVariable(
++				"FNA_PORTMASTER_DISPLAY_MODE"
++			);
++			if (!String.IsNullOrEmpty(mode))
++			{
++				string[] wh = mode.ToLowerInvariant().Split('x');
++				int w, h;
++				if (	wh.Length == 2 &&
++					int.TryParse(wh[0], out w) &&
++					int.TryParse(wh[1], out h) &&
++					w > 0 && h > 0	)
++				{
++					DisplayModeWidth = w;
++					DisplayModeHeight = h;
++				}
++			}
++
++			string present = Environment.GetEnvironmentVariable(
++				"FNA_PORTMASTER_PRESENT"
++			);
++			presentFile = Environment.GetEnvironmentVariable(
++				"FNA_PORTMASTER_PRESENT_FILE"
++			);
++			if (!String.IsNullOrEmpty(presentFile) && File.Exists(presentFile))
++			{
++				try
++				{
++					present = File.ReadAllText(presentFile).Trim();
++				}
++				catch (Exception e)
++				{
++					FNALoggerEXT.LogWarn("PortMaster: " + e.Message);
++				}
++			}
++			PresentFit = present == "fit";
++		}
++
++		public static void SetPresentFit(bool fit)
++		{
++			if (fit == PresentFit)
++			{
++				return;
++			}
++			PresentFit = fit;
++			if (!String.IsNullOrEmpty(presentFile))
++			{
++				try
++				{
++					File.WriteAllText(presentFile, fit ? "fit\n" : "stretch\n");
++				}
++				catch (Exception e)
++				{
++					FNALoggerEXT.LogWarn("PortMaster: " + e.Message);
++				}
++			}
++		}
++
++		/* Helpers for a game whose video menu is patched to add a
++		 * "stretch" entry after its fullscreen entry (index fullscreenIndex).
++		 */
++
++		// Called when the menu value changes, returns whether it is fullscreen
++		public static bool VideoOptionChanged(int option, int fullscreenIndex)
++		{
++			if (option >= fullscreenIndex)
++			{
++				SetPresentFit(option == fullscreenIndex);
++				return true;
++			}
++			return false;
++		}
++
++		// Menu value to show for the current fullscreen mode
++		public static int FullscreenVideoOption(int fullscreenIndex)
++		{
++			return PresentFit ? fullscreenIndex : fullscreenIndex + 1;
++		}
++
++		public static string VideoOptionLabel(int option, int fullscreenIndex, string fullscreenLabel)
++		{
++			return option > fullscreenIndex ? "Full Screen (Stretch)" : fullscreenLabel;
++		}
++	}
++}

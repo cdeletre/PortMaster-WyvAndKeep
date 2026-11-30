@@ -1,0 +1,46 @@
+diff --git a/src/FNA3D_Driver_OpenGL.c b/src/FNA3D_Driver_OpenGL.c
+index 8383b7f..745d45a 100644
+--- a/src/FNA3D_Driver_OpenGL.c
++++ b/src/FNA3D_Driver_OpenGL.c
+@@ -1401,9 +1401,39 @@ static void OPENGL_SwapBuffers(
+ 		}
+ 		BindDrawFramebuffer(renderer, renderer->realBackbufferFBO);
+ 
++		/* PortMaster: black borders when presenting into a sub-rectangle */
++		if (destinationRectangle != NULL)
++		{
++			int32_t drawW, drawH;
++			SDL_GL_GetDrawableSize(
++				(SDL_Window*) overrideWindowHandle,
++				&drawW,
++				&drawH
++			);
++			if (dstX != 0 || dstY != 0 || dstW != drawW || dstH != drawH)
++			{
++				renderer->glColorMask(1, 1, 1, 1);
++				renderer->glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
++				renderer->glClear(GL_COLOR_BUFFER_BIT);
++				renderer->glClearColor(
++					renderer->currentClearColor.x,
++					renderer->currentClearColor.y,
++					renderer->currentClearColor.z,
++					renderer->currentClearColor.w
++				);
++				renderer->glColorMask(
++					(renderer->colorWriteEnable & FNA3D_COLORWRITECHANNELS_RED) != 0,
++					(renderer->colorWriteEnable & FNA3D_COLORWRITECHANNELS_GREEN) != 0,
++					(renderer->colorWriteEnable & FNA3D_COLORWRITECHANNELS_BLUE) != 0,
++					(renderer->colorWriteEnable & FNA3D_COLORWRITECHANNELS_ALPHA) != 0
++				);
++			}
++		}
++
++		/* PortMaster: glBlitFramebuffer takes end coordinates, not sizes */
+ 		renderer->glBlitFramebuffer(
+-			srcX, srcY, srcW, srcH,
+-			dstX, dstY, dstW, dstH,
++			srcX, srcY, srcX + srcW, srcY + srcH,
++			dstX, dstY, dstX + dstW, dstY + dstH,
+ 			GL_COLOR_BUFFER_BIT,
+ 			renderer->backbufferScaleMode
+ 		);
