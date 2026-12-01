@@ -5,9 +5,11 @@ Thanks to [A Jolly Corpse](https://store.steampowered.com/app/263960/) for creat
 You need your own copy of the game, from Humble Bundle or Steam:
 
 - **[Humble Bundle](https://www.humblebundle.com/store/wyv-and-keep-the-temple-of-the-lost-idol)**: copy the Linux installer `wyvandkeep-06152015-bin` to `ports/wyvandkeep/`. The game is installed on first launch and the installer file is then deleted.
-- **[Steam](https://store.steampowered.com/app/263960/)**: from the game's folder of the Linux version (Steam > right-click the game > Manage > Browse local files), copy `WyvAndKeep.exe` and the `Content` folder to `ports/wyvandkeep/gamedata/`.
+- **[Steam](https://store.steampowered.com/app/263960/)**: copy `WyvAndKeep.exe` and the `Content` folder of the Linux version to `ports/wyvandkeep/gamedata/`.
+  - On Linux, they are in the game's folder (Steam > right-click the game > Manage > Browse local files).
+  - On Windows or macOS, open the Steam console (enter `steam://open/console` in a web browser) and run `download_depot 263960 263971 5481910378063456960`. When Steam shows `Depot download complete`, the files are in `steamapps/content/app_263960/depot_263971/` in the Steam folder.
 
-On screens narrower than 16:9 (4:3, 1:1) the game is shown in 4:3 at a whole-number scale with black borders. Choose `Full Screen (Stretch)` in the video options to fill the screen instead (Humble Bundle version only).
+On screens narrower than 16:9 (4:3, 1:1) the game is shown in 4:3 at a whole-number scale with black borders. Choose `Full Screen (Stretch)` in the video options to fill the screen instead.
 
 Connect a second controller (USB or Bluetooth) to play local co-op with 2 players.
 

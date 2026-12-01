@@ -10,6 +10,8 @@ URL: https://www.humblebundle.com/store/wyv-and-keep-the-temple-of-the-lost-idol
 Instructions:
 Humble Bundle: copy the Linux installer wyvandkeep-06152015-bin to ports/wyvandkeep/, the game is installed on first launch.
 Steam: copy WyvAndKeep.exe and the Content folder from the Linux version to ports/wyvandkeep/gamedata/.
+On Windows or macOS, get the Linux version from the Steam console (steam://open/console): download_depot 263960 263971 5481910378063456960
+The files are then in steamapps/content/app_263960/depot_263971/ in the Steam folder.
 On screens narrower than 16:9 the game is shown in 4:3 with black borders; "Full Screen (Stretch)" in the video options fills the screen instead.
 A second controller gives local co-op.
 

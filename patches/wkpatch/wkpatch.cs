@@ -1,6 +1,7 @@
 // Wyv and Keep PortMaster patcher (MIT License, see LICENSE.wkpatch.txt)
 // Adds a "Full Screen (Stretch)" entry after "Full Screen (Desktop)" in the
-// video options of the player's own WyvAndKeep.exe (Humble 2015-06-15 build).
+// video options of the player's own WyvAndKeep.exe (Humble 2015-06-15 build or
+// Steam Linux build, depot 263971 manifest 5481910378063456960).
 // The choice is handled by the PortMaster class in the port's FNA.dll.
 // The original is kept as WyvAndKeep.exe.orig and is what gets patched, so a
 // newer wkpatch can be applied over an older one.
@@ -16,7 +17,10 @@ using Mono.Cecil.Cil;
 
 static class WkPatch
 {
-	const string OriginalMd5 = "7aa33fd93d4fbb4dc922d0f9ed90761e";
+	static readonly string[] OriginalMd5 = {
+		"7aa33fd93d4fbb4dc922d0f9ed90761e", // Humble Bundle
+		"4142d111fa3fb45c5e407ec113e04f96", // Steam
+	};
 	const int FullscreenIndex = 4;
 
 	static int Main(string[] args)
@@ -34,7 +38,7 @@ static class WkPatch
 		{
 			md5 = BitConverter.ToString(md5Alg.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
 		}
-		if (md5 != OriginalMd5)
+		if (!OriginalMd5.Contains(md5))
 		{
 			Console.Error.WriteLine("wkpatch: unknown WyvAndKeep.exe (md5 " + md5 + "), not patching");
 			return 1;
@@ -95,8 +99,10 @@ static class WkPatch
 		il.InsertAfter(a, b);
 		il.InsertAfter(b, c);
 
-		// DrawOptions: right arrow shown while video < 4 -> video < 5
-		i = Find(drawOptions, x => IsLdsfld(x, video) && Is(x.Next, OpCodes.Ldc_I4_4) && Is(x.Next.Next, OpCodes.Bge));
+		// DrawOptions: right arrow shown while video < 4 -> video < 5 (bge in the Humble build, blt.s in the Steam build)
+		i = Find(drawOptions, x => IsLdsfld(x, video) && Is(x.Next, OpCodes.Ldc_I4_4) && x.Next.Next != null
+			&& (x.Next.Next.OpCode == OpCodes.Bge || x.Next.Next.OpCode == OpCodes.Bge_S
+			|| x.Next.Next.OpCode == OpCodes.Blt || x.Next.Next.OpCode == OpCodes.Blt_S));
 		i.Next.OpCode = OpCodes.Ldc_I4_5;
 
 		string tmp = exe + ".tmp";
