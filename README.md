@@ -2,9 +2,12 @@
 
 Thanks to [A Jolly Corpse](https://store.steampowered.com/app/263960/) for creating this game, a puzzle platformer where you swap between two treasure hunters with different abilities to get through each trap-filled room.
 
-Copy `wyvandkeep-06152015-bin` from your [Humble Bundle](https://www.humblebundle.com/store/wyv-and-keep-the-temple-of-the-lost-idol) copy of the game (Linux download) to `ports/wyvandkeep/`. The game is installed on first launch and the installer file is then deleted.
+You need your own copy of the game, from Humble Bundle or Steam:
 
-On screens narrower than 16:9 (4:3, 1:1) the game is shown in 4:3 at a whole-number scale with black borders. Choose `Full Screen (Stretch)` in the video options to fill the screen instead.
+- **[Humble Bundle](https://www.humblebundle.com/store/wyv-and-keep-the-temple-of-the-lost-idol)**: copy the Linux installer `wyvandkeep-06152015-bin` to `ports/wyvandkeep/`. The game is installed on first launch and the installer file is then deleted.
+- **[Steam](https://store.steampowered.com/app/263960/)**: from the game's folder of the Linux version (Steam > right-click the game > Manage > Browse local files), copy `WyvAndKeep.exe` and the `Content` folder to `ports/wyvandkeep/gamedata/`.
+
+On screens narrower than 16:9 (4:3, 1:1) the game is shown in 4:3 at a whole-number scale with black borders. Choose `Full Screen (Stretch)` in the video options to fill the screen instead (Humble Bundle version only).
 
 Connect a second controller (USB or Bluetooth) to play local co-op with 2 players.
 

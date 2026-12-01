@@ -13,7 +13,7 @@
     ],
     "desc": "Command treasure hunters Wyv and Keep through an ancient Amazonian temple in search of the Lost Idol! Use quick reflexes and teamwork to conquer a gauntlet of 60 fiendish puzzles and deadly traps. Unlock the secrets of the mystical Xu'hutl pygmies and their terrifying overlord, the great Quetzecola.",
     "desc_md": null,
-    "inst": "Buy the DRM-free game on Humble Bundle, download the Linux installer and copy wyvandkeep-06152015-bin to ports/wyvandkeep/. The game is installed on first launch.",
+    "inst": "Humble Bundle: copy the Linux installer wyvandkeep-06152015-bin to ports/wyvandkeep/, the game is installed on first launch. Steam: copy WyvAndKeep.exe and the Content folder from the Linux version to ports/wyvandkeep/gamedata/.",
     "inst_md": null,
     "genres": [
       "platformer",
@@ -29,6 +29,11 @@
       {
         "name": "Humble Bundle",
         "gameurl": "https://www.humblebundle.com/store/wyv-and-keep-the-temple-of-the-lost-idol",
+        "developerurl": "https://store.steampowered.com/app/263960/"
+      },
+      {
+        "name": "Steam",
+        "gameurl": "https://store.steampowered.com/app/263960/",
         "developerurl": "https://store.steampowered.com/app/263960/"
       }
     ],

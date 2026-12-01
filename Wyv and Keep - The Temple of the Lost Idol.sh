@@ -30,7 +30,7 @@ if [ ! -f "$GAMEDIR/gamedata/WyvAndKeep.exe" ]; then
     [ -f "$f" ] && "$SEVENZIP" l "$f" 2>/dev/null | grep -q "data/WyvAndKeep.exe" && PACKAGE="$f" && break
   done
   if [ -z "$PACKAGE" ]; then
-    pm_show_error "Copy wyvandkeep-06152015-bin from your Humble Bundle copy of the game to ports/wyvandkeep/ and launch the game again." --title "Game files missing" --type warning
+    pm_show_error "Copy wyvandkeep-06152015-bin from Humble Bundle to ports/wyvandkeep/, or WyvAndKeep.exe and the Content folder from the Steam Linux version to ports/wyvandkeep/gamedata/, then launch the game again." --title "Game files missing" --type warning
     exit 1
   fi
   pm_message "Installing game data, this can take a minute..." --title "Please wait"
