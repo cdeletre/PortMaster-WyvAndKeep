@@ -44,7 +44,7 @@ if [ ! -f "$GAMEDIR/gamedata/WyvAndKeep.exe" ]; then
 fi
 
 # The Steam version ships extra files (its own .NET libraries break PortMaster's Mono runtime): keep only the game
-find "$GAMEDIR/gamedata" -mindepth 1 -maxdepth 1 ! -name Content ! -name 'WyvAndKeep.exe' ! -name '.*' -exec rm -rf {} \;
+find "$GAMEDIR/gamedata" -mindepth 1 -maxdepth 1 ! -name Content ! -name WyvAndKeep.exe ! -name WyvAndKeep.exe.orig ! -name '.*' -exec rm -rf {} \;
 
 # Mono runtime
 monodir="$HOME/mono"
