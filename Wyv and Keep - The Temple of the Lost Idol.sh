@@ -43,6 +43,9 @@ if [ ! -f "$GAMEDIR/gamedata/WyvAndKeep.exe" ]; then
   cp -r "$GAMEDIR/tmp/data/." "$GAMEDIR/gamedata/" && rm -rf "$GAMEDIR/tmp" && rm -f "$PACKAGE"
 fi
 
+# The Steam version ships extra files (its own .NET libraries break PortMaster's Mono runtime): keep only the game
+find "$GAMEDIR/gamedata" -mindepth 1 -maxdepth 1 ! -name Content ! -name 'WyvAndKeep.exe' ! -name '.*' -exec rm -rf {} \;
+
 # Mono runtime
 monodir="$HOME/mono"
 mono_runtime="mono-6.12.0.122-aarch64"
@@ -58,6 +61,7 @@ $ESUDO mkdir -p "$monodir"
 $ESUDO umount "$monofile" || true
 $ESUDO mount "$monofile" "$monodir"
 
+mkdir -p "$GAMEDIR/savedata"
 bind_directories "$XDG_DATA_HOME/WyvAndKeep" "$GAMEDIR/savedata"
 
 # The game starts windowed by default
